@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>العيادة – احجز عند أي دكتور</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0e5a55"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="العيادة">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f8f7;--card:#fff;--ink:#12302f;--mut:#44605e;--line:#d9e6e3;--pri:#0e5a55;--on:#fff;--soft:#e2f1ee;--acc:#e9a23b;--ok:#1f8a5b;--bad:#c2413b;--warn:#b9770e;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1615;--card:#13211f;--ink:#e6f2f0;--mut:#8fa9a6;--line:#243836;--pri:#3fb5ab;--on:#06201e;--soft:#183230;--ok:#4cc38a;--bad:#ef7a73;--warn:#e9a23b;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1615;--card:#13211f;--ink:#e6f2f0;--mut:#8fa9a6;--line:#243836;--pri:#3fb5ab;--on:#06201e;--soft:#183230;--ok:#4cc38a;--bad:#ef7a73;--warn:#e9a23b;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;line-height:1.7;min-height:100vh}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:16px 0;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.logo{width:48px;height:48px;flex:none;display:block}
+.btn{font:inherit;font-weight:600;border:0;border-radius:12px;padding:11px 20px;cursor:pointer;background:var(--pri);color:var(--on);transition:transform .12s,opacity .12s}
+.btn:hover{opacity:.92}.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 12px;font-size:13px;border-radius:9px}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid var(--bad)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;align-items:center;padding:30px 0 22px}
+.hero h1{font-size:clamp(30px,5.4vw,50px);line-height:1.3;margin:0 0 12px;letter-spacing:-.5px}
+.hero p{color:var(--mut);font-size:17px;margin:0 0 22px;max-width:46ch}
+.panel{background:var(--soft);color:var(--ink);border:2px solid var(--pri);border-radius:26px;padding:24px}.panel h3{color:var(--pri)}
+.panel h3{margin:0 0 14px;font-size:18px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:rgba(255,255,255,.16);border-radius:12px;padding:8px 12px;font-size:14px;font-weight:500}
+.chip b{display:block;font-size:12px;opacity:.8;font-weight:500}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.role{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;text-align:right;cursor:pointer;font:inherit;color:inherit;display:flex;gap:14px;align-items:center}
+.role:hover{border-color:var(--pri)}
+.role .ic{font-size:28px;background:var(--soft);width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex:none}
+.role strong{display:block;font-size:17px}.role span{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px}
+.card h2{margin:0 0 14px;font-size:20px}
+.auth{max-width:430px;margin:24px auto}
+.tabs{display:flex;background:var(--soft);border-radius:13px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;font:inherit;font-weight:600;border:0;background:none;color:var(--mut);padding:9px;border-radius:10px;cursor:pointer}
+.tabs button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 5px}
+input,textarea{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+textarea{resize:vertical;min-height:70px}
+.err{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad);padding:10px 13px;border-radius:11px;margin-top:12px;font-size:14px;font-weight:500}
+.hint{color:var(--mut);font-size:13px;margin-top:8px}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}
+.day{flex:none;min-width:84px;text-align:center;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:15px;padding:10px 8px;cursor:pointer;font:inherit}
+.day small{display:block;color:var(--mut)}.day b{font-size:20px;display:block;line-height:1.3}
+.day.on{background:var(--pri);color:var(--on);border-color:var(--pri)}.day.on small{color:inherit;opacity:.85}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:9px;margin-top:6px}
+.slot{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 4px;cursor:pointer}
+.slot.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+.slot[disabled]{text-decoration:line-through;color:var(--mut);background:var(--soft);cursor:not-allowed;opacity:.65}
+.row{display:flex;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.row:first-of-type{border-top:0}
+.when{min-width:128px}.when b{display:block;font-size:17px}.when span{color:var(--mut);font-size:13px}
+.who{flex:1;min-width:150px}.who small{color:var(--mut);display:block}
+.tag{font-size:12px;font-weight:700;border-radius:99px;padding:3px 11px;background:var(--soft)}
+.tag.pending{color:var(--warn)}.tag.confirmed{color:var(--ok)}.tag.done{color:var(--mut)}.tag.cancelled{color:var(--bad)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.stat b{font-size:30px;display:block;line-height:1.2}.stat span{color:var(--mut);font-size:14px}
+.filters{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.filters button{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 16px;cursor:pointer}
+.filters button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{text-align:center;color:var(--mut);padding:26px 0}
+.toast{position:fixed;bottom:calc(20px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:12px;font-weight:600;z-index:9}
+.demo{background:color-mix(in srgb,var(--acc) 22%,transparent);border-radius:12px;padding:8px 14px;font-size:13px;margin-bottom:10px}
+@media(max-width:720px){.hero{grid-template-columns:1fr}.roles{grid-template-columns:1fr}.stats{gap:8px}.stat b{font-size:24px}}
+.nv{display:flex;gap:8px;align-items:center}.who2{color:var(--mut);font-size:14px}.btn.gold{background:var(--acc);color:#2b1d03}
+.search{display:grid;grid-template-columns:1fr 170px;gap:8px}.search input,.search select{padding:13px;border-radius:13px}select{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.dcard{display:flex;gap:14px;align-items:center;text-align:right;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;font:inherit;color:inherit;cursor:pointer}.dcard:hover{border-color:var(--pri)}
+.dcard strong{display:block;font-size:17px}.dcard span{display:block;color:var(--mut);font-size:14px}.dcard em{font-style:normal;font-size:13px;font-weight:600;color:var(--pri)}
+.av{width:54px;height:54px;border-radius:16px;background:var(--soft);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}.av.big{width:68px;height:68px;font-size:28px}
+.dh{display:flex;gap:16px;align-items:center}.mut{color:var(--mut)}.chk{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;border:1px solid var(--line);border-radius:99px;padding:5px 12px}.chk input{width:auto}
+@media(max-width:720px){.search{grid-template-columns:1fr}.who2{display:none}}
+.tag.noshow{color:var(--bad)}.stars{color:var(--acc);letter-spacing:2px}.links{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}.links a{color:var(--pri);font-weight:600;text-decoration:none}
+.lnk{font:inherit;background:none;border:0;color:var(--pri);text-decoration:underline;cursor:pointer;padding:0}.rate{flex-basis:100%;display:flex;gap:4px;align-items:center}.rate input{flex:1}
+.star{font-size:24px;background:none;border:0;color:var(--acc);cursor:pointer;padding:0 2px}
+.bars{display:flex;gap:6px;align-items:flex-end;height:150px}.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:12px}.bar i{display:block;width:100%;background:var(--pri);border-radius:6px 6px 0 0;min-height:2px}.bar small{color:var(--mut)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{font-size:17px}html[data-fs=s]{font-size:15px}html[data-fs=l]{font-size:19.5px}
+body{font-size:1rem;font-weight:500}.btn{min-height:42px}.toast{z-index:40}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20}
+.drawer{position:fixed;top:0;bottom:0;right:0;width:min(360px,92vw);background:var(--card);color:var(--ink);z-index:21;overflow-y:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px 24px;box-shadow:-6px 0 24px rgba(0,0,0,.25)}
+.drawer h3{margin:18px 0 6px;font-size:16px;color:var(--pri)}.dh2{display:flex;justify-content:space-between;align-items:center}
+.bnav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:10}
+.bnav button{flex:1;font:inherit;font-size:12px;font-weight:600;background:none;border:0;color:var(--mut);padding:8px 4px;cursor:pointer}.bnav button span{display:block;font-size:22px;line-height:1.2}.bnav button.on{color:var(--pri)}
+.qn{color:var(--pri);font-weight:700}.wrap{padding-bottom:96px}
+@media(min-width:721px){.bnav{display:none}.wrap{padding-bottom:60px}}
+html,body{max-width:100%;overflow-x:hidden}body{min-height:100dvh}
+.wrap{padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+input,select,textarea{font-size:16px}img{max-width:100%}.tabs{overflow-x:auto}.drawer{width:min(360px,calc(100vw - 40px))}
+@media(min-width:721px) and (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.top{flex-wrap:wrap}.nv{flex-wrap:wrap;justify-content:flex-end}.nv [data-a=nav]{display:none}.hero{padding:16px 0 10px}.card{padding:16px;border-radius:18px}.row{gap:10px}.when{min-width:100px}.acts{width:100%}.acts .btn{flex:1 1 auto;text-align:center}.tabs button{padding:9px 4px;font-size:14px}.stat{padding:12px}.stat span{font-size:12px}.grid{grid-template-columns:1fr}.slots{grid-template-columns:repeat(auto-fill,minmax(88px,1fr))}.panel{padding:16px}.filters button,.chk{padding:6px 12px}}
+@media(max-width:380px){html{font-size:15.5px}.brand{font-size:16px}.logo{width:40px;height:40px}.stat b{font-size:20px}.dcard{padding:12px;gap:10px}.av{width:46px;height:46px}.btn{padding:10px 14px}.nv .btn.sm{padding:6px 9px}.day{min-width:72px}}
+@media(max-height:480px) and (orientation:landscape){.bnav button span{display:inline;font-size:16px}.bnav button{padding:4px}.hero{padding:8px 0}}
+.search{flex-wrap:wrap}.search>*{flex:1 1 140px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const SPECS=['عيادة باطنة','عيادة أطفال','عيادة جلدية','عيادة أسنان','عيادة عظام','عيادة قلب','عيادة مخ وأعصاب','عيادة نساء وتوليد','عيادة أنف وأذن وحنجرة','عيادة عيون','عيادة مسالك بولية','عيادة نفسية','عيادة صدر','عيادة جراحة عامة','عيادة علاج طبيعي','عيادة تغذية علاجية','عيادة روماتيزم','عيادة طب أسرة','عيادة أورام','عيادة تخاطب'];
+const DAYS=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ar=n=>Number(n).toLocaleString('ar-EG',{useGrouping:false});
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode('clinic:'+t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const ST={noshow:'ما حضرش',pending:'في انتظار التأكيد',confirmed:'مؤكد',done:'تم الكشف',cancelled:'ملغي'};
+const PH=/^01[0125]\d{8}$/;
+const wa=(p,t)=>'https://wa.me/20'+p.replace(/^0/,'')+'?text='+encodeURIComponent(t);
+const okU=s=>/^https?:\/\//i.test(s||'');
+const SI={'عيادة أسنان':'🦷','عيادة عيون':'👁️','عيادة قلب':'❤️','عيادة أطفال':'🧒','عيادة نساء وتوليد':'🤰','عيادة عظام':'🦴','عيادة مخ وأعصاب':'🧠','عيادة نفسية':'💬','عيادة صدر':'🫁','عيادة جلدية':'🧴'};
+const setFs=v=>{document.documentElement.dataset.fs=v;try{localStorage.fs=v}catch(e){}};
+const setTh=v=>{document.documentElement.dataset.theme=v;try{localStorage.th=v}catch(e){}};
+try{if(localStorage.fs)setFs(localStorage.fs);if(localStorage.th)setTh(localStorage.th)}catch(e){}
+const dist=(a,b,c,d)=>{const r=x=>x*Math.PI/180,h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const coord=d=>{if(d.lat!=null&&d.lng!=null)return[+d.lat,+d.lng];const m=(d.map||'').match(/(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/);return m?[+m[1],+m[2]]:null};
+const nearSort=l=>l.map(d=>{const c=coord(d);d.km=c?dist(S.near[0],S.near[1],c[0],c[1]):null;return d}).sort((a,b)=>(a.km??1e9)-(b.km??1e9));
+const hrs=p=>{const h=(a,b)=>fTime(pad(a)+':00')+' – '+fTime(pad(b%24)+':00');return h(+(p.open??17),+(p.close??22))+(p.open2!=null&&p.open2!==''&&+p.close2>+p.open2?' ، '+h(+p.open2,+p.close2):'')};
+const mapL=a=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a);
+const stars=n=>'★'.repeat(Math.round(n))+'☆'.repeat(5-Math.round(n));
+const okImg=s=>/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(s||'');
+const avt=(d,big)=>okImg(d.photo)?`<img class="av${big?' big':''}" src="${d.photo}" alt="">`:`<div class="av${big?' big':''}">${esc((d.name||'؟')[0])}</div>`;
+
+/* ===== Supabase ===== */
+const SB_URL='https://kkdmcgpqjgdcsjmvsidi.supabase.co',SB_KEY='sb_publishable_4FegMCWjTW2lXPk1GQaVgg_4OZfoT5U';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storage:window.localStorage}});
+const E=r=>{if(r.error)throw r.error;return r.data};
+const em=p=>p+'@dokturak.app';
+const DB=true;
+const mapDoc=r=>({id:r.id,name:r.full_name,spec:r.spec,city:r.city,price:r.price,lic:r.license_no,bio:r.bio||'',addr:r.address||'',cphone:r.clinic_phone||'',photo:r.photo_url||'',open:r.open1,close:r.close1,open2:r.open2,close2:r.close2,step:r.slot_minutes,off:r.days_off,dep:r.deposit,payinfo:r.pay_info||'',status:r.status,rsum:r.rating_sum,rcount:r.rating_count,blocked:[],map:r.map_url||'',lat:r.lat,lng:r.lng,closed:!!r.booking_closed,maxd:r.max_daily||0});
+const mapAppt=r=>({id:r.id,doctor:r.doctor_id,doctorName:r.doctors?.full_name,spec:r.doctors?.spec,date:r.day,time:String(r.slot).slice(0,5),phone:r.profiles?.phone||'',name:r.profiles?.full_name||'',note:r.reason||'',status:r.status,paid:r.deposit_paid,dnote:r.doctor_note||'',rated:r.rated});
+const nmErr=e=>/already|registered|duplicate|unique/i.test(e.message)?'الرقم ده مسجّل قبل كده، سجّل دخول.':/invalid login/i.test(e.message)?'الرقم أو كلمة السر غلط':/rate|limit/i.test(e.message)?'محاولات كتير، استنى شوية وجرّب تاني.':'حصلت مشكلة: '+e.message;
+
+/* ===== state ===== */
+let DOCS=[],APPT=[],REV=[],PEND=[],tok=0,S={view:'home',user:null,prof:null,admin:false,mode:'login',role:'patient',err:'',sel:null,date:null,time:null,note:'',spec:'',q:'',lim:60,tab:'appts',filter:'today',busy:false,pol:false,nf:null,photoTmp:null,cq:'',aq:'',ac:'',cities:[],menu:false,near:null,Q:{},gps:null,anon:false};
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const fDate=k=>new Date(k+'T12:00').toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'});
+const fTime=t=>{const[h,m]=t.split(':').map(Number);return ar(h%12||12)+':'+(m?ar(m):'٠٠')+' '+(h>=12?'م':'ص')};
+const dayList=p=>{const out=[],d=new Date();for(let i=0;i<60&&out.length<14;i++){if(!(p.off||[5]).includes(d.getDay())&&!(p.blocked||[]).includes(key(d)))out.push(new Date(d));d.setDate(d.getDate()+1)}return out};
+const rng=(a,b,s)=>{const o=[];for(let m=a*60;m<b*60;m+=s)o.push(pad(Math.floor(m/60))+':'+pad(m%60));return o};
+const times=p=>{const s=30;return [...rng(+(p.open??17),+(p.close??22),s),...(p.open2!=null&&p.open2!==''&&+p.close2>+p.open2?rng(+p.open2,+p.close2,s):[])].sort()};
+const taken=d=>APPT.filter(a=>a.date===d&&a.status!=='cancelled').map(a=>a.time);
+const isPast=(d,t)=>new Date(d+'T'+t)<new Date();
+const sorted=l=>[...l].sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+
+async function load(){const t=++tok,v=S.view,u=S.user;
+  try{
+    if(v==='home'){let q=sb.from('doctors').select('*').eq('status','approved').order('rating_count',{ascending:false}).limit(S.lim);if(S.spec)q=q.eq('spec',S.spec);DOCS=E(await q).map(mapDoc);if(S.near)DOCS=nearSort(DOCS);try{S.cities=[...new Set(E(await sb.from('doctors').select('city').eq('status','approved').limit(1000)).map(r=>r.city).filter(Boolean))]}catch(e){}}
+    else if(v==='admin'&&S.admin){PEND=E(await sb.from('doctors').select('*').eq('status','pending').limit(200)).map(mapDoc)}
+    else if(v==='doc'&&S.sel){const id=S.sel.id;const[tk,rv,bl]=await Promise.all([sb.rpc('taken_slots',{doc:id}),sb.from('reviews').select('*').eq('doctor_id',id).order('created_at',{ascending:false}).limit(30),sb.from('blocked_days').select('day').eq('doctor_id',id)]);
+      APPT=E(tk).map(r=>({date:r.day,time:String(r.slot).slice(0,5),status:'confirmed'}));REV=E(rv).map(r=>({stars:r.stars,text:r.comment,name:r.patient_name||'مريض'}));S.sel.blocked=E(bl).map(r=>r.day);const dc=await sb.from('doctors').select('booking_closed,max_daily').eq('id',id).maybeSingle();if(dc.data){S.sel.closed=!!dc.data.booking_closed;S.sel.maxd=dc.data.max_daily||0}}
+    else if(v==='mine'&&u){APPT=E(await sb.from('appointments').select('*,doctors(full_name,spec)').eq('patient_id',u.id).order('day').order('slot').limit(300)).map(mapAppt);S.Q={};await Promise.all(APPT.filter(a=>['pending','confirmed'].includes(a.status)&&a.date>=key(new Date())).map(async a=>{const r=await sb.rpc('queue_info',{appt:a.id});if(!r.error&&r.data&&r.data[0])S.Q[a.id]=r.data[0]}))}
+    else if(v==='dash'&&u){const[ap,bl]=await Promise.all([sb.from('appointments').select('*,profiles!appointments_patient_id_fkey(full_name,phone)').eq('doctor_id',u.id).order('day').order('slot').limit(1000),sb.from('blocked_days').select('day').eq('doctor_id',u.id)]);
+      APPT=E(ap).map(mapAppt);if(S.prof)S.prof.blocked=E(bl).map(r=>r.day)}
+  }catch(e){console.error(e)}
+  if(t===tok)render();
+}
+const resub=()=>{load()};
+function nav(p){if(p.view&&p.view!==S.view){APPT=[];REV=[];history.pushState({v:p.view},'')}Object.assign(S,{err:'',menu:false},p);resub();render()}
+addEventListener('popstate',e=>{const v=e.state?.v||'home';S.menu=false;S.view=(v==='doc'&&!S.sel)?'home':v;APPT=[];resub();render()});
+setInterval(()=>{if(['doc','mine','dash'].includes(S.view)&&!document.activeElement?.matches('input,textarea,select'))load()},20000);
+
+async function startSession(){const{data:{session}}=await sb.auth.getSession();if(!session){S.user=S.prof=null;S.admin=false;return false}
+  const uid=session.user.id,p=E(await sb.from('profiles').select('*').eq('id',uid).maybeSingle());if(!p){await sb.auth.signOut();return false}
+  S.admin=p.role==='admin';S.anon=!!session.user.is_anonymous;SNAP=null;
+  if(p.role==='doctor'){const d=E(await sb.from('doctors').select('*').eq('id',uid).maybeSingle());S.prof=d?mapDoc(d):null;S.user={role:'doctor',id:uid,name:'د. '+(d?.full_name||p.full_name),phone:p.phone}}
+  else{S.prof=null;S.user={role:'patient',id:uid,name:p.full_name,phone:p.phone}}
+  return true}
+const afterLogin=()=>{subPush(true);SNAP=null;bg();if(S.back&&S.user.role==='patient'){S.back=null;nav({view:'doc'})}else nav({view:S.user.role==='doctor'?'dash':S.admin?'admin':'mine',tab:'appts'})};
+
+const VAPID='PUT_YOUR_VAPID_PUBLIC_KEY';
+const u8=b=>{const r=atob((b+'='.repeat((4-b.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from([...r].map(c=>c.charCodeAt(0)))};
+const swr=()=>Promise.race([navigator.serviceWorker.ready,new Promise(r=>setTimeout(()=>r(null),4000))]);
+async function subPush(ask){try{if(!S.user||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)||VAPID.startsWith('PUT'))return false;
+ if(Notification.permission==='default'&&ask)await Notification.requestPermission();
+ if(Notification.permission!=='granted')return false;
+ const reg=await swr();if(!reg)return false;let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:u8(VAPID)});
+ const j=sub.toJSON();E(await sb.rpc('save_push',{ep:j.endpoint,p:j.keys.p256dh,a:j.keys.auth}));S.pushOn=true;return true}catch(e){console.error(e);return false}}
+const ntf=(t,b)=>{toast(t+': '+b);try{if(!S.pushOn&&'Notification' in window&&Notification.permission==='granted')new Notification(t,{body:b,icon:'icon.svg'});navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}};
+let SNAP=null;
+async function bg(){const u=S.user;if(!u)return;const td=key(new Date()),ft=a=>fDate(a.day)+' '+fTime(String(a.slot).slice(0,5));
+ try{const m={};
+  if(u.role==='doctor'){const r=E(await sb.from('appointments').select('id,status,day,slot,profiles!appointments_patient_id_fkey(full_name)').eq('doctor_id',u.id).gte('day',td).limit(500));r.forEach(a=>m[a.id]=a.status);
+   if(SNAP)r.forEach(a=>{const w=a.profiles?.full_name||'مريض';if(!(a.id in SNAP)){if(a.status!=='cancelled')ntf('حجز جديد',w+' · '+ft(a))}else if(SNAP[a.id]!=='cancelled'&&a.status==='cancelled')ntf('تم إلغاء حجز',w+' · '+ft(a))})}
+  else{const r=E(await sb.from('appointments').select('id,status,day,slot').eq('patient_id',u.id).gte('day',td).limit(50));r.forEach(a=>m[a.id]=a.status);
+   if(SNAP)r.forEach(a=>{if(SNAP[a.id]==='pending'&&a.status==='confirmed')ntf('تم تأكيد حجزك',ft(a));if(SNAP[a.id]&&SNAP[a.id]!=='cancelled'&&a.status==='cancelled')ntf('تم إلغاء حجزك',ft(a))});
+   for(const a of r.filter(a=>a.day===td&&['pending','confirmed'].includes(a.status))){const q=(E(await sb.rpc('queue_info',{appt:a.id}))||[])[0];if(q&&q.ahead<=2){const k='nt'+a.id+q.ahead;if(!localStorage[k]){localStorage[k]=1;ntf(q.ahead?'اقترب دورك':'دورك دلوقتي','رقم كشفك '+ar(q.pos)+(q.ahead?' · متبقي قبلك '+ar(q.ahead)+' كشف':''))}}}}
+  SNAP=m}catch(e){}}
+setInterval(bg,15000);
+let IP=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();IP=e;render()});
+const inst=()=>{if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)return '';return `<div class="card" style="margin-top:22px"><h2 style="font-size:17px">ثبّت التطبيق على موبايلك</h2>${IP?'<button class="btn" data-a="install">تثبيت التطبيق</button>':'<p class="mut" style="margin:0">من متصفح الموبايل افتح القائمة واختار <b>إضافة إلى الشاشة الرئيسية</b>. على الآيفون: زر المشاركة، ثم إضافة إلى الشاشة الرئيسية.</p>'}</div>`};
+const drawer=()=>{const u=S.user,p=S.prof,fs=document.documentElement.dataset.fs||'m';return `<div class="ov" data-a="menu"></div><aside class="drawer" role="dialog" aria-label="القائمة"><div class="dh2"><b style="font-size:19px">☰ القائمة</b><button class="btn ghost sm" data-a="menu" aria-label="إغلاق">✕</button></div>
+${u?`<h3>👤 حسابي</h3><label for="m_name">الاسم</label><input id="m_name" value="${esc(u.name.replace(/^د\.?\s*/,''))}"><label for="m_phone">رقم الموبايل</label><input id="m_phone" dir="ltr" inputmode="tel" value="${esc(u.phone||'')}" ${S.anon?'':'disabled'}>${S.anon?'':'<div class="hint">رقم الدخول ثابت ومش بيتغير من هنا.</div>'}
+${p?`<label for="m_city">المدينة</label><input id="m_city" value="${esc(p.city)}"><label for="m_price">سعر الكشف (جنيه)</label><input id="m_price" type="number" min="0" value="${esc(p.price)}"><label for="m_cphone">تليفون العيادة</label><input id="m_cphone" dir="ltr" value="${esc(p.cphone)}"><button class="btn ghost sm" style="margin-top:8px" data-a="tab" data-v="set">⚙️ باقي إعدادات العيادة</button>`:''}
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button class="btn" style="width:100%;margin-top:12px" data-a="saveacc">💾 حفظ البيانات</button>`:'<p class="mut">سجّل دخول عشان تظهر بياناتك هنا.</p>'}
+<h3>🔤 حجم الخط</h3><div class="filters">${[['s','صغير'],['m','عادي'],['l','كبير']].map(([k,n])=>`<button class="${fs===k?'on':''}" data-a="fs" data-v="${k}">${n}</button>`).join('')}</div>
+<h3>🎨 المظهر</h3><div class="filters"><button data-a="theme" data-v="light">☀️ فاتح</button><button data-a="theme" data-v="dark">🌙 داكن</button></div>
+<h3>🔔 الإشعارات</h3><button class="btn ghost sm" data-a="notif">تفعيل إشعارات المتصفح</button>
+<h3>🔗 تنقّل</h3><div class="filters"><button data-a="nav" data-v="home">🏠 الرئيسية</button>${S.admin?'<button data-a="nav" data-v="admin">🛡️ الإدارة</button>':''}${u?(u.role==='doctor'?'<button data-a="nav" data-v="dash">🩺 لوحة الدكتور</button>':'<button data-a="nav" data-v="mine">🎫 حجوزاتي</button>'):''}<button data-a="policy">🔒 الخصوصية</button></div>
+<button class="btn ghost" style="width:100%;margin-top:18px" data-a="switchacc">🔄 تبديل الحساب</button>${u?'<button class="btn bad" style="width:100%;margin-top:10px" data-a="logout">🚪 تسجيل الخروج</button>':''}</aside>`};
+const bnav=()=>{const u=S.user,v=S.view,m=u?(u.role==='doctor'?['dash','🩺','لوحتي']:['mine','🎫','حجوزاتي']):['auth','🎫','حجوزاتي'];
+return `<nav class="bnav" aria-label="التنقل"><button class="${v==='home'||v==='doc'?'on':''}" data-a="nav" data-v="home"><span>🏠</span>الرئيسية</button><button class="${v===m[0]?'on':''}" data-a="${u?'nav':'auth'}" data-v="${u?m[0]:'patient'}"><span>${m[1]}</span>${m[2]}</button><button data-a="menu"><span>☰</span>القائمة</button></nav>`};
+const bar=()=>{const u=S.user;return `<header class="top"><div class="brand" data-a="nav" data-v="home" style="cursor:pointer"><svg class="logo" viewBox="0 0 512 512" aria-hidden="true"><rect width="512" height="512" rx="112" fill="#0e5a55"/><rect x="196" y="82" width="120" height="348" rx="34" fill="#fff"/><rect x="82" y="196" width="348" height="120" rx="34" fill="#fff"/><circle cx="418" cy="94" r="48" fill="#e9a23b"/></svg>العيادة</div><div class="nv">${S.admin?'<button class="btn ghost sm" data-a="nav" data-v="admin">🛡️ الإدارة</button>':''}${u?`${u.role==='patient'?'<button class="btn ghost sm" data-a="nav" data-v="mine">🎫 حجوزاتي</button>':'<button class="btn ghost sm" data-a="nav" data-v="dash">🩺 لوحة الدكتور</button>'}<span class="who2">${esc(u.name)}</span>`:`<button class="btn ghost sm" data-a="auth" data-v="patient">👤 دخول المريض</button><button class="btn sm" data-a="auth" data-v="doctor">🩺 أنا دكتور</button>`}<button class="btn ghost sm" data-a="menu" aria-label="القائمة">☰</button></div></header>${S.menu?drawer():''}${DB?'':'<div class="demo">وضع تجريبي: البيانات على جهازك بس. شارك الصفحة عشان الحجوزات توصل للدكاترة.</div>'}`};
+const home=()=>{const aq=nz(S.aq),ac=nz(S.ac),l=DOCS.filter(d=>(!aq||nz(d.name).includes(aq))&&(!ac||nz(d.city).includes(ac))),sg=(ac&&!(S.cities||[]).some(c=>nz(c).includes(ac)))?sugg(S.ac):[];
+return bar()+`<section class="hero"><div><h1>لاقي دكتورك<br>واحجز في ثواني</h1><p>دكاترة من كل التخصصات. اختار التخصص، شوف المواعيد الفاضية، واحجز من غير مكالمات.</p>
+<div class="search"><input id="f_q" value="${esc(S.q)}" placeholder="اسم الدكتور"><input id="f_cq" value="${esc(S.cq)}" placeholder="المدينة"><select id="f_spec"><option value="">كل التخصصات</option>${SPECS.map(s=>`<option ${(S.pspec??S.spec)===s?'selected':''}>${s}</option>`).join('')}</select></div><button class="btn gold" style="margin-top:10px;width:100%" data-primary data-a="search">🔍 بحث</button>${sg.length?`<div class="filters" style="margin-top:8px"><span>تقصد:</span>${sg.map(c=>`<button data-a="pickcity" data-v="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}<button class="btn ghost sm" style="margin-top:10px" data-a="nearme">📍 الدكاترة القريبين مني</button>${S.near?' <button class="btn ghost sm" data-a="nearoff">إلغاء الترتيب</button>':''}</div></section>
+<div class="grid">${l.map(d=>`<button class="dcard" data-a="open" data-id="${esc(d.id)}">${avt(d)}<div><strong>د. ${esc(d.name)}</strong><span>${SI[d.spec]||'🩺'} ${esc(d.spec)} · 📍${esc(d.city)}${d.rcount?' · ★ '+ar((d.rsum/d.rcount).toFixed(1)):''}${d.km!=null?' · '+ar(d.km.toFixed(1))+' كم':''}</span><em>الكشف ${ar(d.price||0)} جنيه</em></div></button>`).join('')}</div>
+${DOCS.length>=S.lim?`<div style="text-align:center;margin-top:16px"><button class="btn ghost" data-a="more">عرض المزيد</button></div>`:''}${inst()}`};
+const guestForm=()=>bar()+(S.pol?POL:'')+`<div class="card auth"><h2>بيانات المريض</h2><label for="f_name">الاسم بالكامل</label><input id="f_name"><label for="f_phone">رقم الموبايل</label><input id="f_phone" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"><label class="chk" style="margin-top:14px"><input type="checkbox" id="f_ok"> موافق على <button class="lnk" data-a="policy">سياسة الخصوصية</button></label>${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-primary data-a="guest">متابعة</button></div>`;
+const nz=s=>(s||'').toLowerCase().replace(/[\u064B-\u0652\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim();
+const lev=(a,b)=>{const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]};
+const sugg=t=>{const x=nz(t);if(!x)return[];return (S.cities||[]).map(c=>({c,d:Math.min(lev(x,nz(c)),...nz(c).split(' ').map(w=>lev(x,w)))})).filter(o=>o.d>0&&o.d<=Math.max(1,Math.floor(x.length/3))).sort((a,b)=>a.d-b.d).slice(0,3).map(o=>o.c)};
+const remPh=p=>{try{localStorage.recent=JSON.stringify([p,...JSON.parse(localStorage.recent||'[]').filter(x=>x!==p)].slice(0,4))}catch(e){}};
+const forgot=()=>bar()+`<div class="card auth"><h2>🔑 دخول بالاسم والرقم</h2><p class="mut">اكتب رقم موبايلك واسمك زي ما سجلته، وهتدخل على حسابك القديم بحجوزاتك.</p><label for="f_phone">رقم الموبايل</label><input id="f_phone" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX" value="${esc(S.fphone||'')}"><label for="f_name">الاسم بالكامل</label><input id="f_name">${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-primary data-a="recover">دخول</button><button class="btn ghost sm" style="margin-top:10px" data-a="mode" data-v="login">رجوع</button></div>`;
+const auth=()=>{const r=S.role==='doctor',m=S.mode,reg=m==='register';if(m==='forgot')return forgot();let rec=[];try{rec=JSON.parse(localStorage.recent||'[]')}catch(e){}return bar()+(S.pol?POL:'')+`<div class="card auth"><h2>${r?'دخول الدكتور':'دخول المريض'}</h2>
+<div class="tabs"><button class="${!reg?'on':''}" data-a="mode" data-v="login">تسجيل الدخول</button><button class="${reg?'on':''}" data-a="mode" data-v="register">حساب جديد</button></div>
+${reg?`<label for="f_name">الاسم بالكامل</label><input id="f_name">`:''}
+${reg&&r?`<label for="f_spec2">التخصص</label><select id="f_spec2">${SPECS.map(s=>`<option>${s}</option>`).join('')}</select><label for="f_city">المدينة</label><input id="f_city"><label for="f_price">سعر الكشف (جنيه)</label><input id="f_price" type="number" inputmode="numeric" min="0"><label for="f_lic">رقم القيد في النقابة</label><input id="f_lic" dir="ltr"><label for="f_map">رابط موقع العيادة على خرائط جوجل</label><input id="f_map" dir="ltr" placeholder="https://maps.google.com/..."><div class="hint">افتح خرائط جوجل، اختار مكان العيادة، اضغط مشاركة وانسخ الرابط.</div>`:''}
+<label for="f_phone">رقم الموبايل</label><input id="f_phone" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX">${!reg&&rec.length?'<div class="filters" style="margin-top:8px">'+rec.map(p=>`<button data-a="fillphone" data-v="${esc(p)}">${esc(p)}</button>`).join('')+'</div>':''}
+<label for="f_pass">كلمة السر</label><input id="f_pass" type="password">
+${reg?'<label class="chk" style="margin-top:14px"><input type="checkbox" id="f_ok"> موافق على <button class="lnk" data-a="policy">سياسة الخصوصية</button></label>':''}${S.err?`<div class="err">${esc(S.err)}</div>`:''}${!reg&&!r?'<button class="lnk" data-a="mode" data-v="forgot" style="margin-top:10px">نسيت كلمة السر؟ ادخل بالاسم والرقم</button>':''}<button class="btn" style="width:100%;margin-top:16px" data-primary data-a="${reg?'register':'login'}">${reg?'إنشاء الحساب':'دخول'}</button></div>`};
+const POL=`<div class="card"><h2>سياسة الخصوصية</h2><p class="mut">بنخزّن الاسم ورقم الموبايل وبيانات الحجز عشان ننظّم المواعيد بين المريض والدكتور، وبيظهروا للدكتور المعني بالحجز. تقدر تطلب مسح حسابك وبياناتك في أي وقت. (نص مبدئي: راجعه مع مستشار قانوني قبل الإطلاق.)</p><button class="btn ghost sm" data-a="policy">إغلاق</button></div>`;
+const docPage=()=>{const p=S.sel,u=S.user,tk=S.date?taken(S.date):[],rc=p.rcount||0,full=+p.maxd>0&&tk.length>=+p.maxd;
+return bar()+`<div class="card"><div class="dh">${avt(p,1)}<div><h2 style="margin:0">د. ${esc(p.name)}</h2><span class="mut">${esc(p.spec)} · ${esc(p.city)} · الكشف ${ar(p.price||0)} جنيه</span>${rc?`<div class="stars">${stars(p.rsum/rc)} <span class="mut">${ar((p.rsum/rc).toFixed(1))} (${ar(rc)} تقييم)</span></div>`:''}</div></div>
+${p.bio?`<p style="margin:14px 0 0">${esc(p.bio)}</p>`:''}
+<div class="links">${okU(p.map)?`<a href="${esc(p.map)}" target="_blank" rel="noopener">🗺️ افتح موقع العيادة</a>`:''}${p.addr?`<a href="${mapL(p.addr+' '+p.city)}" target="_blank" rel="noopener">📍 ${esc(p.addr)}</a>`:''}${p.cphone?`<a href="tel:${esc(p.cphone)}" dir="ltr">📞 ${esc(p.cphone)}</a><a href="${wa(p.cphone,'السلام عليكم، عايز أستفسر عن حجز')}" target="_blank" rel="noopener">واتساب</a>`:''}</div></div>
+<div class="card"><h2>اختار الميعاد</h2><p class="mut" style="margin:0 0 10px">🕒 مواعيد العيادة: ${hrs(p)}</p>${p.closed?'<div class="err">الحجز مقفول عند الدكتور حاليًا.</div>':''}<div class="days">${dayList(p).map(d=>{const k=key(d);return`<button class="day ${S.date===k?'on':''}" data-a="date" data-v="${k}"><small>${d.toLocaleDateString('ar-EG',{weekday:'long'})}</small><b>${ar(d.getDate())}</b><small>${d.toLocaleDateString('ar-EG',{month:'long'})}</small></button>`}).join('')}</div>
+${S.date?`<label>المواعيد يوم ${fDate(S.date)}</label><div class="slots">${times(p).map(t=>`<button class="slot ${S.time===t?'on':''}" data-a="time" data-v="${t}" ${tk.includes(t)||isPast(S.date,t)||p.closed||full?'disabled':''}>${fTime(t)}</button>`).join('')}</div><label for="f_note">سبب الزيارة (اختياري)</label><textarea id="f_note" maxlength="300">${esc(S.note)}</textarea>`:'<p class="hint">اختار اليوم الأول.</p>'}
+${+p.dep?`<div class="demo" style="margin-top:12px">الدكتور بيطلب عربون ${ar(p.dep)} جنيه. ${esc(p.payinfo||'')} وابعت إيصال التحويل للعيادة.</div>`:''}
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}
+${full?'<div class="err">اكتمل عدد الكشوفات في اليوم ده، اختار يوم تاني.</div>':''}<button class="btn" style="margin-top:16px" data-a="book" ${S.date&&S.time&&!S.busy&&!p.closed&&!full?'':'disabled'}>${u&&u.role==='patient'?'تأكيد الحجز':'سجّل دخول عشان تحجز'}</button></div>
+${REV.length?`<div class="card"><h2>تقييمات المرضى</h2>${REV.slice(0,10).map(r=>`<div class="row"><div class="stars">${stars(r.stars)}</div><div class="who"><b>${esc(r.name)}</b>${r.text?`<small>${esc(r.text)}</small>`:''}</div></div>`).join('')}</div>`:''}`};
+const row=(a,who,acts,ex)=>`<div class="row"><div class="when"><b>${fTime(a.time)}</b><span>${fDate(a.date)}</span></div><div class="who">${who}</div><span class="tag ${a.status}">${ST[a.status]}</span><div class="acts">${acts}</div>${ex||''}</div>`;
+const cancelB=a=>['pending','confirmed'].includes(a.status)?`<button class="btn bad sm" data-a="status" data-id="${a.id}" data-v="cancelled">إلغاء</button>`:'';
+const mine=()=>bar()+`<div class="card"><h2>حجوزاتي</h2>${sorted(APPT).sort((a,b)=>(a.date<key(new Date()))-(b.date<key(new Date()))).map(a=>row(a,`<b>د. ${esc(a.doctorName)}</b><small>${esc(a.spec)}${a.note?' · '+esc(a.note):''}</small>${a.dnote?`<small>ملاحظة الدكتور: ${esc(a.dnote)}</small>`:''}${S.Q[a.id]?`<small class="qn">🎫 رقم كشفك ${ar(S.Q[a.id].pos)} (ثابت) · ${S.Q[a.id].ahead?'متبقي قبلك '+ar(S.Q[a.id].ahead)+' كشف':'دورك قريب!'}</small>`:''}`,cancelB(a),a.status==='done'&&!a.rated?`<div class="rate"><b>قيّم الدكتور:</b><input id="rc_${a.id}" placeholder="تعليقك (اختياري)" maxlength="150">${[1,2,3,4,5].map(n=>`<button class="star" data-a="rate" data-id="${a.id}" data-v="${n}" aria-label="${n}">★</button>`).join('')}</div>`:'')).join('')||'<div class="empty">لسه معندكش حجوزات.</div>'}<div style="margin-top:12px"><button class="btn" data-a="nav" data-v="home">احجز عند دكتور</button></div></div>`;
+const dash=()=>{const t=key(new Date()),live=APPT.filter(a=>a.status!=='cancelled'),f=S.filter,p=S.prof||{};
+const tabs=`<div class="tabs">${[['appts','الحجوزات'],['rep','التقارير'],['set','إعدادات العيادة']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
+const tg=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${p.closed?'🔒 الحجز مقفول':'🟢 الحجز مفتوح'}</b><button class="btn ${p.closed?'':'bad'} sm" data-a="toggle">${p.closed?'فتح الحجز':'قفل الحجز'}</button></div>`;const pend=tg+(p.status&&p.status!=='approved'?`<div class="demo">حسابك قيد المراجعة من الإدارة، ومش هتظهر للمرضى لحد ما يتم قبوله.</div>`:'');
+if(S.tab==='set')return bar()+pend+tabs+`<div class="card"><h2>إعدادات العيادة</h2>
+<label>صورة الدكتور</label><div class="dh">${okImg(p.photo)?`<img id="s_prev" class="av big" src="${p.photo}" alt="">`:'<img id="s_prev" class="av big" alt="" hidden>'}<input id="s_photo" type="file" accept="image/*"></div>
+<label for="s_bio">نبذة عنك</label><textarea id="s_bio" maxlength="400">${esc(p.bio)}</textarea>
+<label for="s_addr">عنوان العيادة</label><input id="s_addr" value="${esc(p.addr)}"><label for="s_cphone">تليفون العيادة</label><input id="s_cphone" dir="ltr" value="${esc(p.cphone)}">
+<label for="s_map">رابط موقع العيادة (خرائط جوجل)</label><input id="s_map" dir="ltr" value="${esc(p.map)}"><button class="btn ghost sm" style="margin-top:8px" data-a="mygps">📍 حدّد موقع العيادة بالـ GPS ${p.lat!=null||S.gps?'✓':''}</button><label for="s_maxd">أقصى عدد كشوفات في اليوم (0 = بلا حد)</label><input id="s_maxd" type="number" min="0" value="${esc(p.maxd||0)}"><label for="s_price">سعر الكشف (جنيه)</label><input id="s_price" type="number" value="${esc(p.price)}"><label for="s_city">المدينة</label><input id="s_city" value="${esc(p.city)}">
+<label for="s_open">الفترة الأولى: من ساعة</label><input id="s_open" type="number" min="0" max="23" value="${esc(p.open??17)}"><label for="s_close">لحد ساعة</label><input id="s_close" type="number" min="1" max="24" value="${esc(p.close??22)}">
+<label for="s_open2">فترة تانية (اختياري): من ساعة</label><input id="s_open2" type="number" min="0" max="23" value="${esc(p.open2??'')}"><label for="s_close2">لحد ساعة</label><input id="s_close2" type="number" min="1" max="24" value="${esc(p.close2??'')}">
+
+<label>أيام الإجازة</label><div class="filters">${DAYS.map((n,i)=>`<label class="chk"><input type="checkbox" class="s_off" value="${i}" ${(p.off||[5]).includes(i)?'checked':''}> ${n}</label>`).join('')}</div>
+<label for="s_dep">عربون الحجز (جنيه، اتركه 0 لو مش مطلوب)</label><input id="s_dep" type="number" min="0" value="${esc(p.dep||0)}"><label for="s_pay">طريقة تحويل العربون (رقم انستا باي أو فودافون كاش)</label><input id="s_pay" value="${esc(p.payinfo)}">
+${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button class="btn" style="margin-top:16px" data-a="saveset">حفظ الإعدادات</button>
+<label for="s_blk" style="margin-top:22px">قفل يوم معين (سفر أو ظرف)</label><div class="filters"><input id="s_blk" type="date" style="width:auto"><button class="btn ghost sm" data-a="block">قفل اليوم</button></div><div class="filters">${(p.blocked||[]).map(k=>`<button data-a="unblock" data-v="${k}">${fDate(k)} ✕</button>`).join('')}</div></div>`;
+if(S.tab==='rep'){const done=APPT.filter(a=>a.status==='done'),ns=APPT.filter(a=>a.status==='noshow'),days=[...Array(14)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-13+i);return key(d)}),cnt=days.map(k=>done.filter(a=>a.date===k).length),mx=Math.max(1,...cnt),rc=p.rcount||0;
+return bar()+pend+tabs+`<div class="stats"><div class="stat"><b>${ar(done.length*(p.price||0))}</b><span>إيراد الكشوفات (جنيه)</span></div><div class="stat"><b>${ar(done.length+ns.length?Math.round(ns.length/(done.length+ns.length)*100):0)}٪</b><span>نسبة الغياب</span></div><div class="stat"><b>${rc?ar((p.rsum/rc).toFixed(1)):'—'}</b><span>متوسط التقييم</span></div></div><div class="card"><h2>الكشوفات آخر ١٤ يوم</h2><div class="bars">${cnt.map((c,i)=>`<div class="bar"><span>${ar(c)}</span><i style="height:${c/mx*100}%"></i><small>${ar(new Date(days[i]+'T12:00').getDate())}</small></div>`).join('')}</div></div>`}
+const list=sorted(APPT.filter(a=>f==='today'?a.date===t:f==='upcoming'?a.date>t:f==='past'?a.date<t:true));
+return bar()+pend+tabs+`<div class="stats"><div class="stat"><b>${ar(live.filter(a=>a.date===t).length)}</b><span>كشوفات النهارده</span></div><div class="stat"><b>${ar(APPT.filter(a=>a.status==='pending').length)}</b><span>في انتظار التأكيد</span></div><div class="stat"><b>${ar(new Set(live.map(a=>a.phone)).size)}</b><span>إجمالي المرضى</span></div></div>
+<div class="card"><div class="filters">${[['today','النهارده'],['upcoming','القادمة'],['past','السابقة'],['all','الكل']].map(([k,n])=>`<button class="${f===k?'on':''}" data-a="filter" data-v="${k}">${n}</button>`).join('')}</div>
+${list.map(a=>row(a,`<b>${esc(a.name)}</b><small><a href="tel:${esc(a.phone)}" dir="ltr" style="color:inherit">${esc(a.phone)}</a></small>${a.note?`<small>${esc(a.note)}</small>`:''}${a.dnote?`<small>ملاحظتك: ${esc(a.dnote)}</small>`:''}`,
+(a.status==='pending'?`<button class="btn sm" data-a="status" data-id="${a.id}" data-v="confirmed">تأكيد</button>`:'')+(['pending','confirmed'].includes(a.status)?`<button class="btn ghost sm" data-a="status" data-id="${a.id}" data-v="done">تم الكشف</button><button class="btn ghost sm" data-a="status" data-id="${a.id}" data-v="noshow">ما حضرش</button>`:'')+(+p.dep&&a.status!=='cancelled'?`<button class="btn ghost sm" data-a="paid" data-id="${a.id}">${a.paid?'العربون وصل ✓':'سجّل العربون'}</button>`:'')+`<a class="btn ghost sm" href="${wa(a.phone,`تذكير: عندك ميعاد كشف ${fDate(a.date)} الساعة ${fTime(a.time)} عند د. ${p.name||''}`)}" target="_blank" rel="noopener">واتساب</a><button class="btn ghost sm" data-a="note" data-id="${a.id}">ملاحظة</button>`+cancelB(a),
+S.nf===a.id?`<div style="flex-basis:100%"><textarea id="n_${a.id}" maxlength="300">${esc(a.dnote)}</textarea><button class="btn sm" data-a="savenote" data-id="${a.id}" style="margin-top:6px">حفظ الملاحظة</button></div>`:'')).join('')||'<div class="empty">مفيش حجوزات هنا.</div>'}</div>`};
+const admin=()=>bar()+`<div class="card"><h2>طلبات تسجيل الدكاترة</h2>${PEND.map(d=>`<div class="row"><div class="who"><b>د. ${esc(d.name)}</b><small>${esc(d.spec)} · ${esc(d.city)}</small><small>رقم القيد: <span dir="ltr">${esc(d.lic)}</span></small></div><div class="acts"><button class="btn sm" data-a="decide" data-id="${esc(d.id)}" data-v="approved">قبول</button><button class="btn bad sm" data-a="decide" data-id="${esc(d.id)}" data-v="rejected">رفض</button></div></div>`).join('')||'<div class="empty">مفيش طلبات جديدة.</div>'}</div>`;
+
+function render(){const app=$('#app'),v=S.view;if(!app)return;const ae=document.activeElement;if(ae&&/^f_(q|cq)$/.test(ae.id))return;
+  const sv={};app.querySelectorAll('input[id],textarea[id],select[id]').forEach(x=>{if(x.type!=='file')sv[x.id]=x.type==='checkbox'?x.checked:x.value});
+  app.innerHTML=(v==='auth'?auth():v==='admin'&&S.admin?admin():v==='doc'&&S.sel?docPage():v==='mine'&&S.user?mine():v==='dash'&&S.user?dash():home())+(v==='auth'?'':bnav());
+  for(const id in sv){const x=document.getElementById(id);if(x&&x.type!=='file'){if(x.type==='checkbox')x.checked=sv[id];else if(sv[id]!==''&&x.value===''||x.tagName==='SELECT')x.value=sv[id]}}}
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2200)};
+const val=id=>($(id)?.value||'').trim();
+const fail=m=>{S.err=m;render()};
+
+const acts={
+  async install(){if(!IP)return;IP.prompt();try{await IP.userChoice}catch(e){}IP=null;render()},
+  nav(v){nav({view:v})},
+  menu(){S.menu=!S.menu;S.err='';render()},
+  fs(v){setFs(v);render()},theme(v){setTh(v);render()},
+  async notif(){if(!S.user)return toast('سجّل دخول الأول');const ok=await subPush(true);toast(ok?'تم تفعيل الإشعارات على الجهاز ده':'مش قادر أفعّل الإشعارات: اسمح بها من إعدادات المتصفح، وعلى الآيفون ثبّت التطبيق الأول')},
+  async saveacc(){const name=val('#m_name'),u=S.user,p=S.prof;if(name.length<3)return fail('اكتب الاسم بالكامل');
+    const upd={full_name:name};if(S.anon){const ph=val('#m_phone');if(!PH.test(ph))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');upd.phone=ph;u.phone=ph}
+    E(await sb.from('profiles').update(upd).eq('id',u.id));
+    if(p){const pr=+val('#m_price')>=0?+val('#m_price'):0,c=val('#m_city'),cp=val('#m_cphone');E(await sb.from('doctors').update({full_name:name.replace(/^د\.?\s*/,''),city:c,price:pr,clinic_phone:cp}).eq('id',u.id));Object.assign(p,{name,city:c,price:pr,cphone:cp})}
+    u.name=(p?'د. ':'')+name;S.menu=false;render();toast('تم حفظ البيانات')},
+  nearme(){if(!navigator.geolocation)return toast('المتصفح مش بيدعم تحديد الموقع');navigator.geolocation.getCurrentPosition(p=>{S.near=[p.coords.latitude,p.coords.longitude];resub()},()=>toast('اسمح بتحديد الموقع من إعدادات المتصفح'),{timeout:10000})},
+  nearoff(){S.near=null;resub()},
+  mygps(){if(!navigator.geolocation)return toast('المتصفح مش بيدعم تحديد الموقع');navigator.geolocation.getCurrentPosition(p=>{S.gps=[p.coords.latitude,p.coords.longitude];toast('تم تحديد الموقع، اضغط حفظ الإعدادات');render()},()=>toast('اسمح بتحديد الموقع من إعدادات المتصفح'),{timeout:10000})},
+  async toggle(){const c=!S.prof.closed;E(await sb.from('doctors').update({booking_closed:c}).eq('id',S.user.id));S.prof.closed=c;toast(c?'تم قفل الحجز':'تم فتح الحجز');render()},
+  auth(v){nav({view:'auth',role:v,mode:'login'})},
+  mode(v){nav({mode:v})},
+  fillphone(v){const i=$('#f_phone');if(i)i.value=v;const p=$('#f_pass');if(p)p.focus()},
+  search(){S.aq=S.q;S.ac=S.cq;S.spec=S.pspec??S.spec;S.lim=60;resub();render()},
+  pickcity(v){S.cq=v;S.ac=v;render()},
+  async switchacc(){if(S.user)await acts.logout();if(!S.user)nav({view:'auth',role:'patient',mode:'login'})},
+  async recover(){const phone=val('#f_phone'),name=val('#f_name');S.fphone=phone;if(!PH.test(phone))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');if(name.length<3)return fail('اكتب اسمك زي ما سجلته');
+    const r=await sb.functions.invoke('phone-reset',{body:{phone,name}});
+    if(r.error||r.data?.error||!r.data?.token_hash)return fail(r.data?.error||'مش قادرين نفتح الحساب دلوقتي، جرّب بعد شوية');
+    const v=await sb.auth.verifyOtp({token_hash:r.data.token_hash,type:'magiclink'});if(v.error)return fail('تعذر الدخول، جرّب تاني');
+    await startSession();remPh(phone);afterLogin()},
+  policy(){S.pol=!S.pol;render()},
+  open(v,el){const d=DOCS.find(x=>x.id===el.dataset.id);if(d)nav({view:'doc',sel:{...d},date:null,time:null,note:''})},
+  more(){S.lim+=60;resub()},
+  async guest(){const name=val('#f_name'),phone=val('#f_phone');
+    if(name.length<3)return fail('اكتب الاسم بالكامل');
+    if(!PH.test(phone))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');
+    if(!$('#f_ok').checked)return fail('لازم توافق على سياسة الخصوصية');
+    if(S.busy)return;S.busy=true;
+    try{const r=await sb.auth.signInAnonymously();
+      if(r.error)return fail(/anonymous/i.test(r.error.message)?'لازم تفعّل "Anonymous sign-ins" في Supabase.':nmErr(r.error));
+      try{E(await sb.from('profiles').insert({id:r.data.user.id,role:'patient',full_name:name,phone}))}
+      catch(e){await sb.auth.signOut();return fail('حصلت مشكلة: '+e.message)}
+      await startSession();S.busy=false;afterLogin()}
+    finally{S.busy=false}},
+  async register(){const name=val('#f_name'),phone=val('#f_phone'),pass=val('#f_pass'),dr=S.role==='doctor';
+    if(name.length<3)return fail('اكتب الاسم بالكامل');
+    if(!PH.test(phone))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');
+    if(pass.length<6)return fail('كلمة السر 6 حروف أو أرقام على الأقل');
+    if(!$('#f_ok').checked)return fail('لازم توافق على سياسة الخصوصية');
+    let city,price,lic,spec,map;
+    if(dr){city=val('#f_city');price=+val('#f_price');lic=val('#f_lic');map=val('#f_map');if(!okU(map))return fail('ضيف رابط موقع العيادة (لازم يبدأ بـ https)');spec=$('#f_spec2').value;if(!city)return fail('اكتب المدينة');if(!val('#f_price')||!(price>=0))return fail('اكتب سعر الكشف');if(lic.length<3)return fail('اكتب رقم القيد في النقابة')}
+    const r=await sb.auth.signUp({email:em(phone),password:pass});if(r.error){if(/already|registered|duplicate|unique/i.test(r.error.message)){S.mode='login';S.fphone=phone;return fail('الرقم ده عنده حساب قبل كده. سجّل دخول بكلمة السر القديمة، أو اضغط «نسيت كلمة السر».')}return fail(nmErr(r.error))}
+    if(!r.data.session)return fail('الإعدادات ناقصة: لازم تقفل "Confirm email" في Supabase.');
+    const uid=r.data.user.id;
+    try{E(await sb.from('profiles').insert({id:uid,role:dr?'doctor':'patient',full_name:name,phone}));
+      if(dr)E(await sb.from('doctors').insert({id:uid,full_name:name.replace(/^د\.?\s*/,''),spec,city,price,license_no:lic,map_url:map}))}
+    catch(e){await sb.auth.signOut();return fail(nmErr(e))}
+    await startSession();remPh(phone);afterLogin()},
+  async login(){const phone=val('#f_phone'),pass=val('#f_pass'),dr=S.role==='doctor';
+    const r=await sb.auth.signInWithPassword({email:em(phone),password:pass});if(r.error)return fail(nmErr(r.error));
+    await startSession();
+    if(!S.user||(dr&&S.user.role!=='doctor'&&!S.admin)){await sb.auth.signOut();S.user=S.prof=null;S.admin=false;return fail('الحساب ده مش حساب دكتور.')}
+    if(dr&&S.prof&&S.prof.status==='rejected'){await sb.auth.signOut();S.user=S.prof=null;return fail('تم رفض طلب التسجيل. تواصل مع الإدارة.')}
+    remPh(phone);afterLogin()},
+  async logout(){const{data:{session}}=await sb.auth.getSession();if(session?.user?.is_anonymous&&!confirm('لو خرجت مش هتقدر تشوف حجوزاتك الحالية تاني. تخرج؟'))return;try{const rg=await swr(),sub=rg&&await rg.pushManager.getSubscription();if(sub){await sb.rpc('drop_push',{ep:sub.endpoint});S.pushOn=false}}catch(e){}await sb.auth.signOut();S.user=S.prof=null;S.admin=false;SNAP=null;nav({view:'home'})},
+  date(v){nav({date:v,time:null})},time(v){S.time=v;render()},
+  filter(v){S.filter=v;render()},tab(v){nav({tab:v})},
+  async saveset(){const open=+val('#s_open'),close=+val('#s_close'),o2=val('#s_open2'),c2=val('#s_close2');if(!(close>open))return fail('نهاية الشغل لازم تكون بعد البداية');if(val('#s_map')&&!okU(val('#s_map')))return fail('رابط الموقع لازم يبدأ بـ https');
+    if(o2!==''&&!(+c2>+o2&&(+c2<=open||+o2>=close)))return fail('الفترة التانية لازم تبدأ بعد انتهاء الأولى أو تنتهي قبل الأولى');
+    E(await sb.from('doctors').update({price:+val('#s_price')||0,city:val('#s_city'),bio:val('#s_bio').slice(0,400),address:val('#s_addr'),clinic_phone:val('#s_cphone'),open1:open,close1:close,open2:o2===''?null:+o2,close2:o2===''?null:+c2,days_off:[...document.querySelectorAll('.s_off:checked')].map(x=>+x.value),deposit:+val('#s_dep')||0,map_url:val('#s_map'),max_daily:Math.max(0,+val('#s_maxd')||0),lat:S.gps?S.gps[0]:(S.prof.lat??null),lng:S.gps?S.gps[1]:(S.prof.lng??null),pay_info:val('#s_pay'),photo_url:S.photoTmp||S.prof.photo||''}).eq('id',S.user.id));
+    const bl=S.prof.blocked;S.prof=mapDoc(E(await sb.from('doctors').select('*').eq('id',S.user.id).single()));S.prof.blocked=bl;S.photoTmp=null;S.gps=null;toast('تم حفظ الإعدادات')},
+  async block(){const d=val('#s_blk');if(!d)return fail('اختار التاريخ');E(await sb.from('blocked_days').upsert({doctor_id:S.user.id,day:d}));await load()},
+  async unblock(v){E(await sb.from('blocked_days').delete().eq('doctor_id',S.user.id).eq('day',v));await load()},
+  note(v,el){S.nf=S.nf===el.dataset.id?null:el.dataset.id;render()},
+  async savenote(v,el){const id=el.dataset.id;E(await sb.from('appointments').update({doctor_note:val('#n_'+id)}).eq('id',id));S.nf=null;await load();toast('تم حفظ الملاحظة')},
+  async paid(v,el){const id=el.dataset.id,a=APPT.find(x=>x.id===id);if(!a)return;E(await sb.from('appointments').update({deposit_paid:!a.paid}).eq('id',id));await load()},
+  async rate(v,el){const id=el.dataset.id,a=APPT.find(x=>x.id===id);if(!a||a.rated)return;
+    E(await sb.from('reviews').insert({appointment_id:id,doctor_id:a.doctor,patient_id:S.user.id,stars:+v,comment:val('#rc_'+id)||null}));await load();toast('شكرًا على تقييمك')},
+  async decide(v,el){E(await sb.rpc('review_doctor',{doc:el.dataset.id,new_status:v}));await load();toast(v==='approved'?'تم قبول الدكتور':'تم الرفض')},
+  async book(){const u=S.user;if(!u||u.role!=='patient'){S.back=true;return nav({view:'auth',role:'patient',mode:'login'})}
+    if(S.busy)return;S.busy=true;const d=S.sel;
+    try{const r=await sb.from('appointments').insert({doctor_id:d.id,patient_id:u.id,day:S.date,slot:S.time,reason:S.note.trim()||null});
+      if(r.error){if(r.error.code==='23505'){S.err='الميعاد ده اتحجز لحظة فاضية، اختار ميعاد تاني.';S.time=null}else S.err=/closed/.test(r.error.message)?'الحجز مقفول عند الدكتور حاليًا.':/full/.test(r.error.message)?'اكتمل عدد الكشوفات في اليوم ده.':'حصلت مشكلة وإحنا بنحفظ الحجز. جرّب تاني.'}
+      else{S.err='';S.time=null;S.note='';toast('تم الحجز، رقم حجزك ظاهر في حجوزاتي');S.busy=false;return nav({view:'mine'})}}
+    finally{S.busy=false;await load()}},
+  async status(v,el){E(await sb.rpc('change_status',{appt:el.dataset.id,new_status:v}));await load();toast(v==='cancelled'?'تم إلغاء الحجز':v==='confirmed'?'تم تأكيد الحجز':v==='noshow'?'تم تسجيل الغياب':'تم تسجيل الكشف')}
+};
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const f=acts[b.dataset.a];if(f){try{await f(b.dataset.v,b)}catch(x){fail('حصلت مشكلة، جرّب تاني.')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')$('[data-primary]')?.click()});
+document.addEventListener('input',e=>{if(e.target.id==='f_note')S.note=e.target.value;if(e.target.id==='f_q')S.q=e.target.value;if(e.target.id==='f_cq')S.cq=e.target.value});
+document.addEventListener('change',e=>{if(e.target.id==='s_photo'&&e.target.files[0]){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),m=Math.min(i.width,i.height);x.drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,160,160);S.photoTmp=c.toDataURL('image/jpeg',.7);const pv=$('#s_prev');if(pv){pv.src=S.photoTmp;pv.hidden=false}};i.src=r.result};r.readAsDataURL(e.target.files[0])}if(e.target.id==='f_spec')S.pspec=e.target.value;});
+
+
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+render();
+(async()=>{try{await startSession()}catch(e){console.error(e)}
+  if(S.user)S.view=S.user.role==='doctor'?'dash':S.admin?'admin':'home';
+  await load();render();bg();subPush(false)})();
+
+</script>
+</body>
+</html>
