@@ -10,16 +10,33 @@ Deno.serve(async (req) => {
   const { data: row } = await db.from('reset_codes').select('*').eq('phone', phone).maybeSingle();
   const locked = row && new Date(row.expires_at) > new Date();
   if (locked && row.tries >= 5) return J({ error: 'محاولات كتير، جرّب بعد ربع ساعة' });
-  const fail = async () => {
+  const fail = async (msg = 'الاسم أو الرقم مش مطابق لحساب مريض مسجل') => {
     await db.from('reset_codes').upsert({ phone, code_hash: '-', tries: (locked ? row.tries : 0) + 1, expires_at: new Date(Date.now() + 15 * 60000).toISOString() });
-    return J({ error: 'الاسم أو الرقم مش مطابق لحساب مسجل' });
+    return J({ error: msg });
   };
   const email = phone + '@dokturak.app';
-  const { data: uid } = await db.rpc('uid_by_email', { e: email });
-  if (!uid) return fail();
-  const { data: p } = await db.from('profiles').select('full_name,role').eq('id', uid).maybeSingle();
-  if (!p || p.role !== 'patient' || nz(p.full_name) !== nz(name)) return fail();
-  const { data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email });
+  // كل البروفايلات اللي بنفس الرقم (حسابات مسجلة أو حسابات زائر قديمة)
+  const { data: profs } = await db.from('profiles').select('id,full_name,role').eq('phone', phone);
+  const cands = (profs ?? []).filter((p) => nz(p.full_name) === nz(name));
+  if (!cands.length) return fail();
+  if (cands.every((p) => p.role !== 'patient')) return fail('حساب الدكتور بيدخل بكلمة السر');
+  const cand = cands.filter((p) => p.role === 'patient');
+  let target: string | null = null;
+  for (const p of cand) { // الحسابات اللي ليها إيميل الأول
+    const { data } = await db.auth.admin.getUserById(p.id);
+    if (data?.user?.email === email) { target = email; break; }
+  }
+  if (!target) { // حساب زائر قديم: نحوّله لحساب برقم الموبايل
+    for (const p of cand) {
+      const { data } = await db.auth.admin.getUserById(p.id);
+      if (data?.user && !data.user.email) {
+        const { error } = await db.auth.admin.updateUserById(p.id, { email, email_confirm: true });
+        if (!error) { target = email; break; }
+      }
+    }
+  }
+  if (!target) return fail('مقدرناش نفتح الحساب ده، تواصل مع الإدارة');
+  const { data, error } = await db.auth.admin.generateLink({ type: 'magiclink', email: target });
   if (error || !data?.properties?.hashed_token) return J({ error: 'تعذر فتح الحساب' });
   await db.from('reset_codes').delete().eq('phone', phone);
   return J({ token_hash: data.properties.hashed_token });
