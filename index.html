@@ -216,6 +216,8 @@ async function load(){if(S.user&&S.user.role==='doctor'&&['home','doc'].includes
   if(t===tok)render();
 }
 let PER=[];
+const dbErr=e=>[e.code,e.message,e.details,e.hint].filter(Boolean).join(' | ');
+const noFn=e=>/could not find the function|schema cache|does not exist/i.test((e&&e.message)||'');
 const archSet=()=>new Set(PER.flatMap(x=>x.appt_ids||[]));
 const openAppts=()=>{const t=archSet();return APPT.filter(a=>!t.has(a.id))};
 const pstat=(l,price)=>{const d=l.filter(a=>a.status==='done'),n=l.filter(a=>a.status!=='cancelled');return{visits:d.length,patients:new Set(n.map(a=>a.phone)).size,revenue:d.length*(+price||0)}};
@@ -314,7 +316,7 @@ const mine=()=>bar()+`<div class="card"><h2>حجوزاتي</h2>${sorted(APPT).so
 )).join('')||'<div class="empty">لسه معندكش حجوزات.</div>'}<div style="margin-top:12px"><button class="btn" data-a="nav" data-v="home">احجز عند دكتور</button></div></div>`;
 const dash=()=>{const t=key(new Date()),live=APPT.filter(a=>a.status!=='cancelled'),f=S.filter,p=S.prof||{};
 const tabs=`<div class="tabs">${[['appts','الحجوزات'],['rep','التقارير'],['set','إعدادات العيادة']].map(([k,n])=>`<button class="${S.tab===k?'on':''}" data-a="tab" data-v="${k}">${n}</button>`).join('')}</div>`;
-const tg=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${p.closed?'🔒 الحجز مقفول':'🟢 الحجز مفتوح'}</b><button class="btn ${p.closed?'':'bad'} sm" data-a="toggle">${p.closed?'فتح الحجز':'قفل الحجز'}</button></div>`;const pend=tg+(p.status&&p.status!=='approved'?`<div class="demo">حسابك قيد المراجعة من الإدارة، ومش هتظهر للمرضى لحد ما يتم قبوله.</div>`:'');
+const tg=`<div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><b>${p.closed?'🔒 الحجز مقفول':'🟢 الحجز مفتوح'}</b><button class="btn ${p.closed?'':'bad'} sm" data-a="toggle">${p.closed?'فتح الحجز':'قفل الحجز'}</button></div>`;const pend=tg+(S.derr?`<div class="err" style="margin:0 0 12px;direction:ltr;text-align:left;word-break:break-word">${esc(S.derr)}</div>`:'')+(p.status&&p.status!=='approved'?`<div class="demo">حسابك قيد المراجعة من الإدارة، ومش هتظهر للمرضى لحد ما يتم قبوله.</div>`:'');
 if(S.tab==='set')return bar()+pend+tabs+`<div class="card"><h2>إعدادات العيادة</h2>
 <label>صورة الدكتور</label><div class="dh">${okImg(p.photo)?`<img id="s_prev" class="av big" src="${p.photo}" alt="">`:'<img id="s_prev" class="av big" alt="" hidden>'}<input id="s_photo" type="file" accept="image/*"></div>
 <label for="s_bio">نبذة عنك</label><textarea id="s_bio" maxlength="400">${esc(p.bio)}</textarea>
@@ -370,9 +372,10 @@ const acts={
   nearme(){if(!navigator.geolocation)return toast('المتصفح مش بيدعم تحديد الموقع');toast('جاري تحديد موقعك...');navigator.geolocation.getCurrentPosition(async p=>{S.near=[p.coords.latitude,p.coords.longitude];S.nearNames=await geoNames(S.near[0],S.near[1]);resub()},()=>toast('اسمح بتحديد الموقع من إعدادات المتصفح'),{timeout:10000})},
   nearoff(){S.near=null;S.nearNames=null;resub()},
   mygps(){if(!navigator.geolocation)return toast('المتصفح مش بيدعم تحديد الموقع');navigator.geolocation.getCurrentPosition(p=>{S.gps=[p.coords.latitude,p.coords.longitude];toast('تم تحديد الموقع، اضغط حفظ الإعدادات');render()},()=>toast('اسمح بتحديد الموقع من إعدادات المتصفح'),{timeout:10000})},
-  async toggle(){const c=!S.prof.closed;const r=await sb.from('doctors').update({booking_closed:c}).eq('id',S.user.id).select('id');
-    if(r.error)return toast('تعذر التعديل: '+r.error.message+' (شغّل update5.sql)');
-    if(!r.data||!r.data.length)return toast('قاعدة البيانات رفضت التعديل. شغّل update5.sql في Supabase.');
+  async toggle(){const c=!S.prof.closed;S.derr='';
+    let r=await sb.rpc('doctor_set_closed',{p_closed:c});
+    if(r.error&&noFn(r.error)){const q=await sb.from('doctors').update({booking_closed:c}).eq('id',S.user.id).select('id');r={error:q.error||((!q.data||!q.data.length)?{message:'التعديل اتمنع من قاعدة البيانات (0 صفوف اتعدلت)'}:null)}}
+    if(r.error){S.derr='تعذر '+(c?'قفل':'فتح')+' الحجز. الخطأ: '+dbErr(r.error);return render()}
     S.prof.closed=c;if(c){try{await archivePer('manual')}catch(e){console.error(e)}}toast(c?'تم قفل الحجز وتسجيل الفترة في التقارير':'تم فتح الحجز، بدأت فترة جديدة');render()},
   auth(v){nav({view:'auth',role:v,mode:'login'})},
   mode(v){nav({mode:v})},
@@ -434,13 +437,14 @@ const acts={
     if(!per.length)return fail('اختار فترة واحدة على الأقل: صباحي أو مسائي');
     if(val('#s_map')&&!okU(val('#s_map')))return fail('رابط الموقع لازم يبدأ بـ https');
     const pl={price:+val('#s_price')||0,city:val('#s_city'),bio:val('#s_bio').slice(0,400),address:val('#s_addr'),clinic_phone:val('#s_cphone'),open1:per[0][0],close1:per[0][1],open2:per[1]?per[1][0]:null,close2:per[1]?per[1][1]:null,days_off:[...document.querySelectorAll('.s_off:checked')].map(x=>+x.value),map_url:val('#s_map'),max_daily:Math.max(0,+val('#s_maxd')||0),lat:S.gps?S.gps[0]:(S.prof.lat??null),lng:S.gps?S.gps[1]:(S.prof.lng??null),photo_url:S.photoTmp||S.prof.photo||''};
-    const optional=['map_url','max_daily','lat','lng','photo_url','bio','address','clinic_phone'],dropped=[];let rs;
-    for(let i=0;i<9;i++){rs=await sb.from('doctors').update(pl).eq('id',S.user.id).select('id');if(!rs.error)break;
-      const m=(rs.error.message||'').match(/'([a-z_0-9]+)' column|column "?([a-z_0-9]+)"?/i),col=m&&(m[1]||m[2]);
-      if(col&&optional.includes(col)&&col in pl){delete pl[col];dropped.push(col);continue}break}
-    if(rs.error)return fail('تعذر حفظ الإعدادات: '+rs.error.message);
-    if(!rs.data||!rs.data.length)return fail('قاعدة البيانات رفضت التعديل (صلاحيات). شغّل ملف update5.sql في Supabase.');
-    if(dropped.length)toast('اتحفظت الإعدادات ماعدا: '+dropped.join('، ')+'. شغّل update5.sql');
+    const optional=['map_url','max_daily','lat','lng','photo_url','bio','address','clinic_phone'],dropped=[];let rs=await sb.rpc('doctor_save_settings',{p:pl});
+    if(rs.error&&noFn(rs.error)){
+      for(let i=0;i<9;i++){rs=await sb.from('doctors').update(pl).eq('id',S.user.id).select('id');if(!rs.error)break;
+        const m=(rs.error.message||'').match(/'([a-z_0-9]+)' column|column "?([a-z_0-9]+)"?/i),col=m&&(m[1]||m[2]);
+        if(col&&optional.includes(col)&&col in pl){delete pl[col];dropped.push(col);continue}break}
+      if(!rs.error&&(!rs.data||!rs.data.length))return fail('قاعدة البيانات رفضت التعديل (0 صفوف). شغّل update6.sql في Supabase.')}
+    if(rs.error)return fail('تعذر حفظ الإعدادات. الخطأ: '+dbErr(rs.error));
+    if(dropped.length)toast('اتحفظت الإعدادات ماعدا: '+dropped.join('، ')+'. شغّل update6.sql');
     const bl=S.prof.blocked;S.prof=mapDoc(E(await sb.from('doctors').select('*').eq('id',S.user.id).single()));S.prof.blocked=bl;S.photoTmp=null;S.gps=null;S.err='';if(!dropped.length)toast('تم حفظ الإعدادات');render()},
   async block(){const d=val('#s_blk');if(!d)return fail('اختار التاريخ');E(await sb.from('blocked_days').upsert({doctor_id:S.user.id,day:d}));await load()},
   async unblock(v){E(await sb.from('blocked_days').delete().eq('doctor_id',S.user.id).eq('day',v));await load()},
