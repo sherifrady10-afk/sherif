@@ -245,7 +245,7 @@ async function autoPer(){const p=S.prof;if(!p||!(+p.maxd>0)||S.perBusy)return;co
   if(Object.values(c).some(n=>n>=+p.maxd)){S.perBusy=true;try{await archivePer('full')}finally{S.perBusy=false}}}
 async function loadPer(){try{PER=E(await sb.from('doctor_periods').select('*').eq('doctor_id',S.user.id).order('closed_at',{ascending:false}).limit(100));S.perErr=false;await autoPer()}catch(e){S.perErr=true;PER=[];console.error(e)}}
 const resub=()=>{load()};
-function nav(p){if(S.user&&S.user.role==='doctor'&&['home','doc'].includes(p.view))p.view='dash';if(p.view&&p.view!==S.view){APPT=[];REV=[];history.pushState({v:p.view},'')}Object.assign(S,{err:'',derr:'',menu:false},p);resub();render()}
+function nav(p){if(S.user&&S.user.role==='doctor'&&['home','doc'].includes(p.view))p.view='dash';if(p.view&&p.view!==S.view){APPT=[];REV=[];history.pushState({v:p.view},'')}Object.assign(S,{err:'',derr:'',menu:false,needPw:false},p);resub();render()}
 addEventListener('popstate',e=>{const v=e.state?.v||'home';S.menu=false;S.view=(v==='doc'&&!S.sel)?'home':v;APPT=[];resub();render()});
 setInterval(()=>{if(['doc','mine','dash'].includes(S.view)&&!document.activeElement?.matches('input,textarea,select'))load()},20000);
 
@@ -309,7 +309,7 @@ const auth=()=>{const r=S.role==='doctor',m=S.mode,reg=m==='register';
 const seg=`<div class="seg"><button class="${!r?'on':''}" data-a="role" data-v="patient">${IC.user} <span>مريض</span></button><button class="${r?'on':''}" data-a="role" data-v="doctor">${IC.pulse} <span>دكتور</span></button></div>`;
 const top=`<button class="back" data-a="nav" data-v="home">${IC.back}<span>رجوع للرئيسية</span></button>`;
 if(!r){let lp={};try{lp=JSON.parse(localStorage.lastp||'{}')}catch(e){}
-return bar()+`<div class="card auth">${top}<div class="auth-h"><h2>أهلاً بيك</h2><p>سجّل دخولك أو أنشئ حساب عشان تحجز</p></div>${seg}<div class="note">${IC.shield}<span>اكتب اسمك ورقم موبايلك بس. لو عندك حساب هندخلك عليه، ولو أول مرة هننشئ لك حساب جديد من غير كلمة سر.</span></div><label for="f_name">الاسم بالكامل</label><input id="f_name" autocomplete="name" value="${esc(lp.n||'')}"><label for="f_phone">رقم الموبايل</label><input id="f_phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01XXXXXXXXX" value="${esc(lp.p||'')}">${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-primary data-a="enter">دخول / إنشاء حساب</button><p class="hint" style="margin-top:12px;text-align:center">بالمتابعة أنت موافق على <button class="lnk" data-a="policy">سياسة الخصوصية</button></p></div>`}
+return bar()+`<div class="card auth">${top}<div class="auth-h"><h2>أهلاً بيك</h2><p>سجّل دخولك أو أنشئ حساب عشان تحجز</p></div>${seg}<div class="note">${IC.shield}<span>اكتب اسمك ورقم موبايلك بس. لو عندك حساب هندخلك عليه، ولو أول مرة هننشئ لك حساب جديد من غير كلمة سر.</span></div><label for="f_name">الاسم بالكامل</label><input id="f_name" autocomplete="name" value="${esc(lp.n||'')}"><label for="f_phone">رقم الموبايل</label><input id="f_phone" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="01XXXXXXXXX" value="${esc(lp.p||'')}">${S.needPw?'<label for="f_pass">كلمة السر</label><input id="f_pass" type="password" autocomplete="current-password">':''}${S.err?`<div class="err">${esc(S.err)}</div>`:''}<button class="btn" style="width:100%;margin-top:16px" data-primary data-a="enter">دخول / إنشاء حساب</button><p class="hint" style="margin-top:12px;text-align:center">بالمتابعة أنت موافق على <button class="lnk" data-a="policy">سياسة الخصوصية</button></p></div>`}
 const tabs=`<div class="tabs"><button class="${!reg?'on':''}" data-a="mode" data-v="login">تسجيل الدخول</button><button class="${reg?'on':''}" data-a="mode" data-v="register">حساب جديد</button></div>`;
 const phonePass=`<label for="f_phone">رقم الموبايل</label><input id="f_phone" inputmode="tel" dir="ltr" placeholder="01XXXXXXXXX"><label for="f_pass">كلمة السر</label><input id="f_pass" type="password" autocomplete="${reg?'new-password':'current-password'}">`;
 return bar()+`<div class="card auth">${top}<div class="auth-h"><h2>${reg?'حساب دكتور جديد':'دخول الدكتور'}</h2><p>${reg?'املأ البيانات وهتتراجع من الإدارة قبل ما تظهر للمرضى':'ادخل برقم الموبايل وكلمة السر'}</p></div>${seg}${tabs}
@@ -458,13 +458,15 @@ const acts={
     if(!(await startSession())){await sb.auth.signOut();return fail('تعذر تحميل بيانات الحساب، جرّب تاني.')}
     if(S.prof&&S.prof.status==='rejected'){await sb.auth.signOut();S.user=S.prof=null;S.admin=false;return fail('تم رفض طلب التسجيل. تواصل مع الإدارة.')}
     afterLogin()},
-  async enter(){const name=val('#f_name').replace(/\s+/g,' '),phone=normPh(val('#f_phone'));
-    if(name.length<3)return fail('اكتب اسمك بالكامل (3 حروف على الأقل)');if(!PH.test(phone))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');
-    const r=await sb.functions.invoke('patient-enter',{body:{phone,name}});
+  async enter(){const name=val('#f_name').replace(/\s+/g,' '),phone=normPh(val('#f_phone')),pw=S.needPw?val('#f_pass'):'';
+    if(name.length<3)return fail('اكتب اسمك بالكامل (3 حروف على الأقل)');if(S.needPw&&!pw)return fail('اكتب كلمة السر');if(!PH.test(phone))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');
+    const r=await sb.functions.invoke('patient-enter',{body:{phone,name,password:pw}});
+    if(r.data&&r.data.needs_password){S.needPw=true;return fail('الحساب ده دكتور أو أدمن. اكتب كلمة السر عشان تدخل.')}
     if(r.data&&r.data.error)return fail(r.data.error);
     if(r.error)return fail(await fnErr(r.error));if(!r.data||!r.data.token_hash)return fail('رد غير متوقع من الخدمة، جرّب تاني.');
     const v=await sb.auth.verifyOtp({token_hash:r.data.token_hash,type:'magiclink'});if(v.error)return fail('تعذر الدخول، جرّب تاني.');
     if(!(await startSession()))return fail('تعذر تحميل بيانات الحساب، جرّب تاني.');
+    if(S.prof&&S.prof.status==='rejected'){await sb.auth.signOut();S.user=S.prof=null;S.admin=false;return fail('تم رفض طلب التسجيل. تواصل مع الإدارة.')}
     try{localStorage.lastp=JSON.stringify({n:S.user.name,p:phone})}catch(e){}
     afterLogin()},
   async logout(){const{data:{session}}=await sb.auth.getSession();if(session?.user?.is_anonymous&&!confirm('لو خرجت مش هتقدر تشوف حجوزاتك الحالية تاني. تخرج؟'))return;try{const rg=await swr(),sub=rg&&await rg.pushManager.getSubscription();if(sub){await sb.rpc('drop_push',{ep:sub.endpoint});S.pushOn=false}}catch(e){}const lid=S.user&&S.user.id;if(lid)delAcc(lid);await sb.auth.signOut();S.user=S.prof=null;S.admin=false;SNAP=null;nav({view:'home'})},

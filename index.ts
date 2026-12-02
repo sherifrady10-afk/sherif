@@ -9,6 +9,7 @@ Deno.serve(async (req) => {
   const body = await req.json().catch(() => ({}));
   const phone = String(body.phone ?? '');
   const name = String(body.name ?? '').replace(/\s+/g, ' ').trim();
+  const password = String(body.password ?? '');
   if (!/^01[0-9]{9}$/.test(phone)) return J({ error: 'رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01' });
   if (name.length < 3 || name.length > 80) return J({ error: 'اكتب اسمك بالكامل (3 حروف على الأقل)' });
 
@@ -16,34 +17,56 @@ Deno.serve(async (req) => {
   const { data: row } = await db.from('reset_codes').select('*').eq('phone', phone).maybeSingle();
   const locked = row && new Date(row.expires_at) > new Date();
   if (locked && row.tries >= 5) return J({ error: 'محاولات كتير غلط. جرّب بعد ربع ساعة.' });
-  const wrong = async () => {
+  const wrong = async (msg = 'الاسم مش مطابق للرقم ده. اكتب نفس الاسم اللي سجلت بيه أول مرة.') => {
     await db.from('reset_codes').upsert({ phone, code_hash: '-', tries: (locked ? row.tries : 0) + 1, expires_at: new Date(Date.now() + 15 * 60000).toISOString() });
-    return J({ error: 'الاسم مش مطابق للرقم ده. اكتب نفس الاسم اللي سجلت بيه أول مرة.' });
+    return J({ error: msg });
   };
 
   const pem = phone + '@p.dokturak.app';
   let email: string | null = null;
 
-  const { data: profs } = await db.from('profiles').select('id,full_name,role').eq('phone', phone);
-  const patients = (profs ?? []).filter((p) => p.role === 'patient');
+  // الرقم ممكن يكون متخزن بأشكال مختلفة
+  const variants = [phone, '+2' + phone, '2' + phone, '002' + phone];
+  const { data: profs } = await db.from('profiles').select('id,full_name,role').in('phone', variants);
+  const patients = profs ?? [];
+  const isStaff = (r: string) => r === 'doctor' || r === 'admin';
   // ملحوظة: نفس الرقم ممكن يبقى دكتور ومريض في نفس الوقت (حسابين منفصلين)، فمفيش منع هنا.
 
   if (patients.length) {
     const matches = patients.filter((p) => nz(p.full_name) === nz(name));
     if (!matches.length) return wrong();
-    // حساب ليه إيميل (مسجل قبل كده) أولًا
-    for (const m of matches) {
+    // المريض العادي بالاسم والرقم. الدكتور/الأدمن لازم كلمة سر.
+    const staff = matches.filter((m) => isStaff(m.role));
+    let pool = matches.filter((m) => !isStaff(m.role));
+    const useStaff = !!(password && staff.length);
+    if (useStaff) pool = staff;
+    else if (!pool.length) return J({ needs_password: true });
+    // لو أكتر من حساب بنفس الاسم: ندخل على اللي عليه حجوزات أكتر، وبعده الأقدم
+    const ranked: { n: number; t: string; u: any }[] = [];
+    for (const m of pool) {
+      const { count } = await db.from('appointments').select('id', { count: 'exact', head: true }).eq('patient_id', m.id);
       const { data } = await db.auth.admin.getUserById(m.id);
-      if (data?.user?.email) { email = data.user.email; break; }
+      ranked.push({ n: count ?? 0, t: data?.user?.created_at ?? '', u: data?.user });
     }
-    // حساب زائر قديم: نحوّله لحساب بالرقم
+    ranked.sort((x, y) => y.n - x.n || x.t.localeCompare(y.t));
+    for (const r of ranked) {
+      if (r.u?.email) { email = r.u.email; break; }
+    }
+    if (useStaff) {
+      if (!email) return J({ error: 'تعذر فتح الحساب ده. تواصل مع الإدارة.' });
+      const anon = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { error: pwErr } = await anon.auth.signInWithPassword({ email, password });
+      if (pwErr) return wrong('كلمة السر غلط.');
+    }
+    // حساب زائر قديم (من غير إيميل): نحوّله لحساب بالرقم
     if (!email) {
-      for (const m of matches) {
-        const { data } = await db.auth.admin.getUserById(m.id);
-        if (data?.user) {
-          const { error } = await db.auth.admin.updateUserById(m.id, { email: pem, email_confirm: true });
-          if (!error) { email = pem; break; }
+      for (const r of ranked) {
+        if (!r.u) continue;
+        for (const em of [pem, phone + '@pt.dokturak.app']) {
+          const { error } = await db.auth.admin.updateUserById(r.u.id, { email: em, email_confirm: true });
+          if (!error) { email = em; break; }
         }
+        if (email) break;
       }
     }
     if (!email) return J({ error: 'مقدرناش نفتح الحساب ده. جرّب تاني أو تواصل مع الإدارة.' });
