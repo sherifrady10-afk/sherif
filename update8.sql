@@ -1,5 +1,8 @@
 -- شغّل الملف ده في Supabase > SQL Editor
 -- الهدف: نفس رقم الموبايل يتسجل كدكتور وكمريض (حسابين منفصلين).
+-- (اختياري) لو عايز تشوف الأرقام المكررة في profiles:
+--   select phone, role, full_name, id from public.profiles
+--   where phone in (select phone from public.profiles group by phone having count(*)>1) order by phone;
 
 do $$
 declare r record;
@@ -37,9 +40,5 @@ end $$;
 
 -- 3) فهرس عادي للبحث بالرقم
 create index if not exists profiles_phone_idx on public.profiles (phone);
-
--- 4) دكتور واحد بس لكل رقم (المرضى ممكن يشاركوا الرقم)
-create unique index if not exists profiles_phone_staff_uq
-  on public.profiles (phone) where role in ('doctor', 'admin');
 
 notify pgrst, 'reload schema';
