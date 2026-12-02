@@ -26,8 +26,7 @@ Deno.serve(async (req) => {
 
   const { data: profs } = await db.from('profiles').select('id,full_name,role').eq('phone', phone);
   const patients = (profs ?? []).filter((p) => p.role === 'patient');
-  if (profs && profs.length && !patients.length && profs.some((p) => p.role === 'doctor' || p.role === 'admin'))
-    return J({ error: 'الرقم ده مسجل لدكتور. ادخل من تبويب «دكتور» بكلمة السر.' });
+  // ملحوظة: نفس الرقم ممكن يبقى دكتور ومريض في نفس الوقت (حسابين منفصلين)، فمفيش منع هنا.
 
   if (patients.length) {
     const matches = patients.filter((p) => nz(p.full_name) === nz(name));
@@ -49,14 +48,28 @@ Deno.serve(async (req) => {
     }
     if (!email) return J({ error: 'مقدرناش نفتح الحساب ده. جرّب تاني أو تواصل مع الإدارة.' });
   } else {
-    // أول مرة: إنشاء حساب جديد
+    // أول مرة: إنشاء حساب مريض جديد (حساب منفصل عن حساب الدكتور لو نفس الرقم)
     const { data, error } = await db.auth.admin.createUser({ email: pem, email_confirm: true, password: crypto.randomUUID() + crypto.randomUUID() });
-    if (error || !data?.user) {
-      return J({ error: /already|registered|exists/i.test(error?.message ?? '') ? 'الرقم ده مرتبط بحساب تاني. تواصل مع الإدارة.' : 'تعذر إنشاء الحساب، جرّب تاني.' });
+    if (!error && data?.user) {
+      const { error: pe } = await db.from('profiles').upsert({ id: data.user.id, role: 'patient', full_name: name, phone }, { onConflict: 'id' });
+      if (pe) { await db.auth.admin.deleteUser(data.user.id); return J({ error: 'تعذر إنشاء الحساب، جرّب تاني.' }); }
+      email = pem;
+    } else if (/already|registered|exists/i.test(error?.message ?? '')) {
+      // حساب الدخول موجود بس مالوش بروفايل مريض (اتمسح قبل كده): نرجّعه
+      const { data: gl } = await db.auth.admin.generateLink({ type: 'magiclink', email: pem });
+      const eid = gl?.user?.id;
+      if (!eid) return J({ error: 'تعذر فتح الحساب ده. تواصل مع الإدارة.' });
+      const { data: ep } = await db.from('profiles').select('id,role,full_name').eq('id', eid).maybeSingle();
+      if (ep && ep.role !== 'patient') return J({ error: 'تعذر فتح الحساب ده. تواصل مع الإدارة.' });
+      if (ep && nz(ep.full_name) !== nz(name)) return wrong();
+      if (!ep) {
+        const { error: pe } = await db.from('profiles').upsert({ id: eid, role: 'patient', full_name: name, phone }, { onConflict: 'id' });
+        if (pe) return J({ error: 'تعذر إنشاء الحساب، جرّب تاني.' });
+      }
+      email = pem;
+    } else {
+      return J({ error: 'تعذر إنشاء الحساب، جرّب تاني.' });
     }
-    const { error: pe } = await db.from('profiles').insert({ id: data.user.id, role: 'patient', full_name: name, phone });
-    if (pe) { await db.auth.admin.deleteUser(data.user.id); return J({ error: 'تعذر إنشاء الحساب، جرّب تاني.' }); }
-    email = pem;
   }
 
   const { data: link, error: le } = await db.auth.admin.generateLink({ type: 'magiclink', email: email! });
