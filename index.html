@@ -438,12 +438,18 @@ const acts={
     if(!$('#f_ok').checked)return fail('لازم توافق على سياسة الخصوصية');
     let city,price,lic,spec,map;
     if(dr){city=val('#f_city');price=+val('#f_price');lic=val('#f_lic');map=val('#f_map');if(!okU(map))return fail('ضيف رابط موقع العيادة (لازم يبدأ بـ https)');spec=$('#f_spec2').value;if(!city)return fail('اكتب المدينة');if(!val('#f_price')||!(price>=0))return fail('اكتب سعر الكشف');if(lic.length<3)return fail('اكتب رقم القيد في النقابة')}
-    const r=await sb.auth.signUp({email:em(phone),password:pass});if(r.error){if(/already|registered|duplicate|unique/i.test(r.error.message)){S.mode='login';S.fphone=phone;return fail('الرقم ده مسجل قبل كده. ادخل بكلمة السر من تبويب «تسجيل الدخول».')}return fail(nmErr(r.error))}
+    let r=await sb.auth.signUp({email:em(phone),password:pass});
+    if(r.error){if(/already|registered|duplicate|unique/i.test(r.error.message)){
+        const si=await sb.auth.signInWithPassword({email:em(phone),password:pass});
+        const ex=(!si.error&&si.data&&si.data.session)?await sb.from('profiles').select('id').eq('id',si.data.user.id).maybeSingle():null;
+        if(ex&&!ex.error&&!ex.data)r=si;
+        else{if(ex)await sb.auth.signOut();S.mode='login';S.fphone=phone;return fail('الرقم ده مسجل كدكتور قبل كده. ادخل بكلمة السر من تبويب «تسجيل الدخول».')}
+      }else return fail(nmErr(r.error))}
     if(!r.data.session)return fail('الإعدادات ناقصة: لازم تقفل "Confirm email" في Supabase.');
     const uid=r.data.user.id;
     try{E(await sb.from('profiles').insert({id:uid,role:dr?'doctor':'patient',full_name:name,phone}));
       if(dr)E(await sb.from('doctors').insert({id:uid,full_name:name.replace(/^د\.?\s*/,''),spec,city,price,license_no:lic,map_url:map}))}
-    catch(e){await sb.auth.signOut();return fail(nmErr(e))}
+    catch(e){await sb.auth.signOut();return fail(e&&e.code==='23505'?'قاعدة البيانات رفضت الرقم ده (تكرار). لو ده أول تسجيل له كدكتور شغّل update8.sql في Supabase. ['+dbErr(e)+']':nmErr(e))}
     await startSession();remPh(phone);afterLogin()},
   async login(){const phone=normPh(val('#f_phone')),pass=val('#f_pass');
     if(!PH.test(phone))return fail('رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01');if(!pass)return fail('اكتب كلمة السر');

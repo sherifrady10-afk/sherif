@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     const { data, error } = await db.auth.admin.createUser({ email: pem, email_confirm: true, password: crypto.randomUUID() + crypto.randomUUID() });
     if (!error && data?.user) {
       const { error: pe } = await db.from('profiles').upsert({ id: data.user.id, role: 'patient', full_name: name, phone }, { onConflict: 'id' });
-      if (pe) { await db.auth.admin.deleteUser(data.user.id); return J({ error: 'تعذر إنشاء الحساب، جرّب تاني.' }); }
+      if (pe) { await db.auth.admin.deleteUser(data.user.id); return J({ error: 'تعذر إنشاء الحساب [' + (pe.code ?? '') + ' ' + pe.message + ']. لو الرقم مستخدم كدكتور شغّل update8.sql.' }); }
       email = pem;
     } else if (/already|registered|exists/i.test(error?.message ?? '')) {
       // حساب الدخول موجود بس مالوش بروفايل مريض (اتمسح قبل كده): نرجّعه
@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
       if (ep && nz(ep.full_name) !== nz(name)) return wrong();
       if (!ep) {
         const { error: pe } = await db.from('profiles').upsert({ id: eid, role: 'patient', full_name: name, phone }, { onConflict: 'id' });
-        if (pe) return J({ error: 'تعذر إنشاء الحساب، جرّب تاني.' });
+        if (pe) return J({ error: 'تعذر إنشاء الحساب [' + (pe.code ?? '') + ' ' + pe.message + ']. لو الرقم مستخدم كدكتور شغّل update8.sql.' });
       }
       email = pem;
     } else {
